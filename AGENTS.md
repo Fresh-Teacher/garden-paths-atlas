@@ -65,3 +65,4 @@ use the editor.
 - Offer movie quality choices only from provider-reported renditions; fixed-resolution MP4 files cannot supply additional quality levels.
 - Use the shared ScrollableShelf for TV and radio card rows; native scrolling and resize-aware edge buttons keep desktop and touch navigation consistent.
 - The sync workflow's "Checkout latest Lovable app" step names this project's own Git-synced repository as its source; the production repository keeps its own protected copy of the workflow.
+- Flipbook side-arrow spacing is set in public/viewer-frame.css for the embedded reader and in src/styles.css for the pop-up viewer; the vendor script's inline offsets stack the first/last arrows onto the page-turn arrows.
