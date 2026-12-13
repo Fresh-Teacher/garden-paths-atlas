@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { filterResources, resourceTitle, type ResourceRecord } from '@/lib/resources';
 import { libraryQueryTokens } from '@/lib/document-search';
 import { legacySearch } from '@/lib/legacy-pages';
@@ -10,6 +10,11 @@ import { isDocumentFile, isVisibleDocument, BROKEN_THUMB_URL, LOCKED_THUMB_URL }
 import { thumbSrc } from '@/lib/resources';
 import lockedCover from '@/assets/locked-pdf.jpeg.asset.json';
 import { flipbookOptions, readingModes } from '@/lib/flipbook-options';
+
+// The reviewed overlay is fetched as a static asset; these rules cover the bundled catalogs only.
+vi.mock('@tanstack/react-start/server', () => ({ getRequest: () => new Request('http://localhost:8080/') }));
+beforeAll(() => { vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]')); });
+afterAll(() => vi.restoreAllMocks());
 
 const record = (name: string): ResourceRecord => ({ pdfUrl: `https://fresh-teacher.github.io/${name}.pdf`, description: 'Primary Seven', price: 5000 });
 const maths = record('P_7_MATHS_MOCK_2023_TERM_II');
