@@ -1,4 +1,7 @@
 import { archiveExtensions, documentExtension } from '@/lib/document-formats';
+import { googleDocument } from './google-documents';
+// Interim public Drive icon; the owner's own thumbnail lives in another project's storage and awaits re-upload.
+export const googleDrive = { url: 'https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg' };
 const pdf = { url: 'https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/public/local-media/11eb2ccd-ce19-45ab-931d-d27af960745f/e3f2c139-pdf.webp' };
 const word = { url: 'https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/public/local-media/136d6e85-1f2a-4995-951f-f9970611b415/cd164d7b-word.webp' };
 const excel = { url: 'https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/public/local-media/5183c0c3-a382-49eb-9f5a-75986bf98c1a/76c3c917-excel.webp' };
@@ -10,6 +13,7 @@ const txt = { url: 'https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/
 const placeholders = { pdf, word, excel, powerpoint, archive, rtf, txt };
 
 export function documentPlaceholder(url: string) {
+  if (googleDocument(url)) return googleDrive;
   const extension = documentExtension(url);
   if (extension === 'pdf') return placeholders.pdf;
   if (['doc', 'docx'].includes(extension)) return placeholders.word;

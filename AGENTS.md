@@ -48,3 +48,14 @@ use the editor.
 - Standalone media rewriting leaves absolute third-party asset URLs unchanged when no project pointer owns their path; provider sites can use the same URL shape.
 - Verify GitHub Pages exports in an isolated copy without DEV_SERVER__PROJECT_PATH or LOVABLE_SANDBOX; preview-only prerender settings disable redirects and are not representative of GitHub Actions.
 - Keep Radio entry pages and stats destinations in githubPagesPaths, including the sitemap-listed live directory; Pages has no SSR fallback for missing exported pages.
+
+## Updated library merge
+- Keep homepage collection covers in the shared shelf data and renderer, linking tertiary to its existing collection; this preserves identical shelf interactions without duplicating catalogs.
+- Render compact four-book and balanced wide shelves of up to six books from the same ordered catalog, switching with CSS at 600px; consistent cover sizes keep every class visible in one bookcase.
+- Keep document recency in the shared document-order helper and tag newly merged catalog additions with a relative library batch; older catalogs lack upload dates, so never infer dates from titles or provider URLs.
+- Store document sort selection in URL search state and preserve it through search/detail navigation, so order survives refresh and return.
+- Share top-bar presentation through WoodenTopBar slots while each section owns its menu, search and theme state; this prevents cross-catalog interactions.
+- Initialize the library menu closed and close it on navigation or viewport-mode changes; opening must be a deliberate menu-button action.
+- Keep the document proxy read-only and allow-listed by host and path (src/lib/test-document-proxy.ts), re-checking every redirect; it must never become an open proxy.
+- When merging another copy of this app, keep this project's package.json, lockfile, src/start.ts, GitHub Pages scripts/workflow and local public/site-assets files, and leave out the other project's backend files and .env; its unused backend and foreign asset pointers do not belong here.
+- Reference images that are not in this project's storage by absolute public URL constants rather than foreign-project pointer files, because the Pages export can only fetch pointers this project owns.
