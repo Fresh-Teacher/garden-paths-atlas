@@ -17,7 +17,7 @@
 - [x] Resolve preview catalog compatibility and confirm build OK.
 - [x] Run existing tests: 93 files passed, 549 tests passed, 4 skipped.
 - [x] Exercise desktop and phone entrance, class navigation, search, radio, TV guide, sitemap, and transferred images.
-- [ ] Verify TMDB metadata (awaits the original TMDB_API_KEY in Secrets).
+- [x] Verify TMDB metadata: live movie data returns results with the saved key.
 - [x] Confirm third-party audio/video playback: a movie played end to end (58 min), live TV "Watch live" started a stream, live stations now play, and song pages load.
 - [ ] Update canonical address and external callers (awaits publishing and the chosen final address).
 
