@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
-import { documentPlaceholder } from '@/lib/document-placeholder';
-import googleDrive from '@/assets/google-drive.webp.asset.json';
+import { documentPlaceholder, googleDrive } from '@/lib/document-placeholder';
 import { documentTypeLabel } from '@/lib/document-formats';
 import { orderLibraryDocuments } from '@/lib/library-search';
 

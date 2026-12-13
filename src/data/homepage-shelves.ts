@@ -1,4 +1,5 @@
-import tertiaryCover from '@/assets/tertiary-cover.jpg.asset.json';
+// Interim cover (the shared all-classes artwork); the owner's tertiary cover lives in another project's storage and awaits re-upload.
+const tertiaryCover = { url: 'https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/public/local-media/8584c31f-7e79-4b6b-8c15-1b9257a89aec/99446535-all.webp' };
 
 export const homepageClassNames: Record<string, string> = {
   '/baby.html': 'Baby Class', '/middle.html': 'Middle Class', '/top.html': 'Top Class',
