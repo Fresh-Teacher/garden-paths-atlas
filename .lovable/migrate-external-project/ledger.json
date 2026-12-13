@@ -47,15 +47,15 @@
       "capability": "external providers",
       "source": "TMDB and public radio/TV/media sources",
       "outcome": "Preserve",
-      "status": "pending",
-      "next_action": "TMDB_API_KEY must be added in Secrets; live movie details and third-party playback unverified."
+      "status": "partially_verified",
+      "next_action": "TMDB live data returns 200; third-party audio/video playback not exercised."
     },
     {
       "capability": "public endpoints",
       "source": "/api/public/movie-data, /sitemap.xml",
       "outcome": "Preserve",
-      "status": "partially_verified",
-      "next_action": "/sitemap.xml returns 200; /api/public/movie-data waits on TMDB_API_KEY."
+      "status": "verified",
+      "next_action": "None."
     },
     {
       "capability": "schedules",
@@ -68,8 +68,8 @@
       "capability": "secrets",
       "source": "TMDB_API_KEY",
       "outcome": "Request securely",
-      "status": "pending",
-      "next_action": "User adds TMDB_API_KEY via the secure form."
+      "status": "verified",
+      "next_action": "None."
     },
     {
       "capability": "cutover",
