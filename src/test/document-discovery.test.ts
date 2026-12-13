@@ -13,7 +13,11 @@ import { flipbookOptions, readingModes } from '@/lib/flipbook-options';
 
 // The reviewed overlay is fetched as a static asset; these rules cover the bundled catalogs only.
 vi.mock('@tanstack/react-start/server', () => ({ getRequest: () => new Request('http://localhost:8080/') }));
-beforeAll(() => { vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]')); });
+const realFetch = globalThis.fetch;
+beforeAll(() => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) =>
+    String(input instanceof Request ? input.url : input).startsWith('http://localhost:8080/') ? new Response('[]') : realFetch(input, init));
+});
 afterAll(() => vi.restoreAllMocks());
 
 const record = (name: string): ResourceRecord => ({ pdfUrl: `https://fresh-teacher.github.io/${name}.pdf`, description: 'Primary Seven', price: 5000 });
