@@ -51,7 +51,7 @@ use the editor.
 
 ## Updated library merge
 - Keep homepage collection covers in the shared shelf data and renderer, linking tertiary to its existing collection; this preserves identical shelf interactions without duplicating catalogs.
-- Render compact four-book and balanced wide shelves of up to six books from the same ordered catalog, switching with CSS at 600px; consistent cover sizes keep every class visible in one bookcase.
+- Render the phone bookcase from the grouped shelf rows in src/data/homepage-shelves.ts, centred, and balanced wide shelves of up to six books from the same ordered catalog, switching with CSS at 600px; one catalog keeps class order identical in both.
 - Keep document recency in the shared document-order helper and tag newly merged catalog additions with a relative library batch; older catalogs lack upload dates, so never infer dates from titles or provider URLs.
 - Store document sort selection in URL search state and preserve it through search/detail navigation, so order survives refresh and return.
 - Share top-bar presentation through WoodenTopBar slots while each section owns its menu, search and theme state; this prevents cross-catalog interactions.
