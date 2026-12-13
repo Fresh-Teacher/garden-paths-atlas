@@ -7,6 +7,7 @@ import { badgeOf, cardVjOf } from "@/lib/freshflix/luganda-shared";
 import { mediaKey, releaseSearch } from "@/lib/freshflix/media-browsing";
 import { getCategorySlugByTitle } from "@/lib/freshflix/categories";
 import { posterSrcSet } from "@/lib/freshflix/data-saving";
+import { ScrollableShelf } from '@/components/ScrollableShelf';
 
 const SERIES_ROW_TITLE = "Luganda Series";
 import { TranslatedLabel, VjThumbnailPill } from "@/components/freshflix/TranslatedLabel";
@@ -18,7 +19,7 @@ export const LandscapeCard = memo(function LandscapeCard({ m, grid = false }: { 
     <>
       <div className={`poster-frame ${m.lessonId ? "aspect-video" : "aspect-[2/3]"} ${src && !loaded ? "img-shimmer" : ""}`}>
         {src ? (
-          <img key={src} ref={imgRef} src={src} srcSet={posterSrcSet(src)} sizes={grid ? "(min-width: 1280px) 352px, (min-width: 640px) calc((100vw - 104px) / 3), calc((100vw - 44px) / 2)" : "(min-width: 640px) 176px, calc((100vw - 56px) / 2)"} alt={m.title} loading="lazy" fetchPriority="auto" decoding="async" onLoad={onLoad} onError={onError} className="h-full w-full object-contain" />
+          <img key={src} ref={imgRef} src={src} srcSet={posterSrcSet(src)} sizes={grid ? "(min-width: 1280px) 352px, (min-width: 640px) calc((100vw - 104px) / 3), calc((100vw - 44px) / 2)" : "(min-width: 640px) 176px, calc((100vw - 56px) / 2)"} alt={m.title} loading="lazy" fetchPriority="auto" decoding="async" onLoad={onLoad} onError={onError} className={`h-full w-full ${m.lessonId ? 'object-cover' : 'object-contain'}`} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
             <Film className="h-6 w-6 text-muted-foreground" />
@@ -70,9 +71,9 @@ export const LandscapeRow = memo(function LandscapeRow({ title, items, priority 
           <span className="inline-flex items-center gap-1">{title}</span>
         )}
       </h2>
-      <div className="landscape-row no-scrollbar flex gap-4 overflow-x-auto px-4 pb-2 sm:gap-3 sm:px-10">
+      <ScrollableShelf title={title} className="landscape-row no-scrollbar flex gap-4 overflow-x-auto px-4 pb-2 sm:gap-3 sm:px-10">
         {items.map((m, i) => <LandscapeCard key={mediaKey(m)} m={m} priority={priority && i < 3} />)}
-      </div>
+      </ScrollableShelf>
     </section>
   );
 });

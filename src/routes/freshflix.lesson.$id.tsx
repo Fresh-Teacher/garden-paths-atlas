@@ -13,7 +13,7 @@ const lessonQuery = (id: string) => queryOptions({ queryKey: ['lesson', id], que
 export const Route = createFileRoute('/freshflix/lesson/$id')({
   staticData: { sitemap: false },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(lessonQuery(params.id)),
-  head: ({ loaderData, params }) => freshflixHead({ path: `/freshflix/lesson/${params.id}`, title: `${loaderData?.title ?? 'Educational Lesson'} — Fresh TV`, description: loaderData ? `Watch ${loaderData.title} on Fresh TV. ${loaderData.description}` : 'Watch classroom video lessons on Fresh TV.', type: 'video.other', image: loaderData ? `https://i.ytimg.com/vi/${loaderData.id}/hqdefault.jpg` : null }),
+  head: ({ loaderData, params }) => freshflixHead({ path: `/freshflix/lesson/${params.id}`, title: `${loaderData?.title ?? 'Educational Lesson'} — Fresh TV`, description: loaderData ? `Watch ${loaderData.title} on Fresh TV. ${loaderData.description}` : 'Watch classroom video lessons on Fresh TV.', type: 'video.other', image: loaderData ? `https://i.ytimg.com/vi/${loaderData.id}/mqdefault.jpg` : null }),
   component: LessonPage,
   notFoundComponent: () => <div className="px-4 py-28 text-center"><h1 className="font-display text-3xl">Lesson not found</h1><Link to="/freshflix">Fresh TV</Link></div>,
 });

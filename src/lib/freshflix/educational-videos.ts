@@ -38,7 +38,7 @@ export const educationShelfGroups = educationGroups.slice(1);
 export const findEducationGroup = (slug: string) => educationGroups.find(g => g.slug === slug);
 export const findEducationVideo = (id: string) => educationalVideos.find(v => v.id === id);
 export function educationCard(video: EducationVideo): EducationCard {
-  const image = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+  const image = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
   return { id: educationalVideos.indexOf(video) + 1, lessonId: video.id, kind: 'movie', title: video.title, poster: image, backdrop: image, year: '', rating: 0, overview: video.description };
 }
 /** Mix levels/classes/subjects with live TV without changing the movie shelves. */
