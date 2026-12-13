@@ -17,6 +17,8 @@ export function EducationPlayer({ video }: { video: EducationVideo }) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Start after hydration, like movies, so arriving from a thumbnail plays without another tap.
+  useEffect(() => { setPlaying(true); }, []);
   useEffect(() => {
     if (dock?.kind === 'movie' && dock.src === src && dock.path === window.location.pathname) setPlaying(true);
   }, [dock?.session, src]);

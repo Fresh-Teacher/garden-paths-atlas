@@ -41,6 +41,8 @@ use the editor.
 - Section theme resolution lives in src/lib/theme.ts; share defaults across bootstrap and navigation, and ignore effects from outgoing sections retained by router suspense so they cannot overwrite the incoming theme.
 - Catalog append loading uses the shared FeedLoading status; keep it visible at the append point while requests are pending so scrolling does not appear stalled.
 - In Android app wrappers (needsDirectDownloadLink in src/lib/download-file.ts) every download hands over an http/https address, never a blob: link; the system download manager crashes the app on blob addresses.
+- Movie downloads start in the same tab (no target=_blank); the provider sends files as attachments, so the page stays open.
+- Lesson videos start playing after hydration like movies; the Play button remains only as the retry/fallback state.
 - Movie download links use the currently selected catalog release and the original provider; never buffer whole movies in the browser or add an unrestricted media proxy.
 - Live stations resolve as the `live-radio` artist built in src/lib/music/live-radio-artist.ts, and catalog reads treat any 4xx as a missing record, so station pages never depend on an on-disk artist file.
 - Search pages include live stations and TV channels via searchStations/searchLiveTvChannels, ranked by src/lib/live/rank.ts, so search and the live directories share one match rule.
