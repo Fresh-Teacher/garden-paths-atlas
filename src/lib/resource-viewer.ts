@@ -2,7 +2,7 @@ import type { ResourceRecord } from './resources';
 import { convertedPdfUrl } from './converted-documents';
 import { testDocumentPreviewUrl } from './test-document-proxy';
 import media from '@/data/resource-media.json';
-import { downloadBlob } from './download-file';
+import { downloadBlob, downloadLink, needsDirectDownloadLink } from './download-file';
 import { hideViewerLoading, hideViewerLoadingWhenReady } from './viewer-loading';
 
 let currentDownload: { url: string; name: string } | undefined;
@@ -18,6 +18,7 @@ function installDownloadHandler() {
     event.preventDefault();
     if (event.type !== 'click' && event.type !== 'touchend') return;
     const { url, name } = currentDownload;
+    if (needsDirectDownloadLink()) { downloadLink(url, name); return; }
     fetch(url)
       .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); })
       .then(blob => downloadBlob(new Blob([blob], { type: 'application/pdf' }), name))

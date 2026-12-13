@@ -1,6 +1,7 @@
 import { dispositionFilename, testDocumentPreviewUrl } from './test-document-proxy';
 import { googleDocument } from './google-documents';
 import { documentMimeType } from './document-formats';
+import { downloadLink, needsDirectDownloadLink } from './download-file';
 
 export function downloadFileName(fileUrl: string) {
   try {
@@ -29,11 +30,27 @@ export async function downloadFile(fileUrl: string) {
     anchor.remove();
     return true;
   }
+  const direct = needsDirectDownloadLink();
+  const address = testDocumentPreviewUrl(fileUrl);
+  let response: Response;
   try {
-    const response = await fetch(testDocumentPreviewUrl(fileUrl));
+    response = await fetch(address);
+  } catch {
+    // The app can still fetch a file this page is not allowed to read, so give it the original address.
+    if (!direct || !/^https?:/i.test(fileUrl)) return false;
+    downloadLink(fileUrl, downloadFileName(fileUrl).split('?')[0] || 'document');
+    return true;
+  }
+  try {
     if (!response.ok) throw new Error('File unavailable');
     if (/text\/html|application\/json/i.test(response.headers?.get('content-type') ?? '')) throw new Error('Source returned a web page');
     const filename = dispositionFilename(response.headers?.get('content-disposition') ?? null) || downloadFileName(fileUrl).split('?')[0] || 'document';
+    if (direct) {
+      // Only the headers were needed to check the file; the app downloads it from the address itself.
+      void response.body?.cancel().catch(() => undefined);
+      downloadLink(address, filename);
+      return true;
+    }
     const original = await response.blob();
     const mime = documentMimeType(filename);
     const blob = mime ? new Blob([original], { type: mime }) : original;
