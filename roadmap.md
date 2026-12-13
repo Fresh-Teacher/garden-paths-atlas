@@ -42,3 +42,12 @@
 - [ ] Default live TV to low-data quality and smaller buffers; offer a quality choice.
 - [ ] Remove Radio's unnecessary icon-font requests while preserving Library icons.
 - [ ] Verify focused tests, phone browsing and playback.
+
+# Updated library merge (from remix-of-remix-of-class-compass-library)
+
+- [x] Bring in updated pages, documents, lessons, wooden top bar, document sorting and tests; keep Pages publishing files, dependencies and local site assets.
+- [x] Leave out the other project's unused backend files and private settings file.
+- [ ] Replace stand-in Tertiary cover and Google Drive thumbnail with the owner's own images (awaits upload).
+- [ ] Verify build, full test suite and key pages on desktop and phone.
+- [ ] Shared wooden navigation (carried over as open from the other project): library menu closed on arrival; section searches and themes unaffected.
+- [ ] Document previews for the new libraries use a same-site helper address that does not exist on GitHub Pages; decide how the live site should open them.
