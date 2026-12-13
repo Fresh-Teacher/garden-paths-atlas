@@ -133,7 +133,7 @@ export function DocumentViewer({ item }: { item: ResourceRecord }) {
         {viewer.kind !== 'pdf'
           ? <iframe ref={el => { frames.current.book = el; }} key={`office-${revision}`} className="document-viewer" title={title} src={viewer.src} allow="fullscreen" onLoad={() => setReady(value => ({ ...value, book: true }))} />
           : mounted.map(m => <iframe key={`${m}-${revision}`} ref={el => { frames.current[m] = el; }} className="document-viewer" title={title} hidden={m !== mode} aria-hidden={m !== mode} style={m !== mode ? { display: 'none' } : undefined} srcDoc={m === 'vertical' ? verticalHtml : html} allow="fullscreen" />)}
-        {frameLoading && <div className="document-reader-loading"><LogoLoader label="Loading document…" /></div>}
+        {frameLoading && <div className="document-reader-loading"><LogoLoader label="Loading document…" /><p className="pdf-loading-text" aria-hidden="true">{viewer.kind === 'pdf' ? 'PDF Loading' : 'Document Loading'}</p></div>}
       </div>
       {viewer.kind !== 'pdf' && <p className="document-viewer-note">Preview unavailable? <a href={viewer.src} target="_blank" rel="noopener noreferrer">Open the viewer in a new tab</a> or <a href={item.pdfUrl} target="_blank" rel="noopener noreferrer">open the original file</a>.{viewer.kind === 'google' && ' Google may require sign-in or the owner’s permission; downloads may require confirmation.'}</p>}
     </div>;
