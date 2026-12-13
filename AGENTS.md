@@ -59,3 +59,9 @@ use the editor.
 - Keep the document proxy read-only and allow-listed by host and path (src/lib/test-document-proxy.ts), re-checking every redirect; it must never become an open proxy.
 - When merging another copy of this app, keep this project's package.json, lockfile, src/start.ts, GitHub Pages scripts/workflow and local public/site-assets files, and leave out the other project's backend files and .env; its unused backend and foreign asset pointers do not belong here.
 - Reference images that are not in this project's storage by absolute public URL constants rather than foreign-project pointer files, because the Pages export can only fetch pointers this project owns.
+
+## Movie playback and card rows
+- Mount available movie playback after hydration and retain the persistent video slot; this enables automatic playback without evaluating browser media during SSR.
+- Offer movie quality choices only from provider-reported renditions; fixed-resolution MP4 files cannot supply additional quality levels.
+- Use the shared ScrollableShelf for TV and radio card rows; native scrolling and resize-aware edge buttons keep desktop and touch navigation consistent.
+- The sync workflow's "Checkout latest Lovable app" step names this project's own Git-synced repository as its source; the production repository keeps its own protected copy of the workflow.
