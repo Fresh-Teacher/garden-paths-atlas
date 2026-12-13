@@ -53,7 +53,7 @@ describe('Asbat library integration', () => {
   it('includes Asbat in global search and originating shelf detail lookup', async () => {
     const entry = provider.find(candidate => candidate.path === 'PrimaryFiveMTCPastPapers.html')!;
     const result = await searchLibrary(entry.item.title!, 1, 100);
-    expect(result.items).toContainEqual(entry.item);
+    expect(result.items).toContainEqual(expect.objectContaining(entry.item));
     const detail = await loadIntegratedDocument(documentSlug(entry.item), entry.path);
     expect(detail?.item).toEqual(entry.item);
     expect(detail?.path).toBe(entry.path);

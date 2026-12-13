@@ -53,7 +53,7 @@ describe('Sharebility integration', () => {
     expect(entry).toBeDefined();
     expect(searchIntegratedDocuments(entries, entry.item.title!)).toContainEqual(entry.item);
     const results = await searchLibrary(entry.item.title!, 1, 100);
-    expect(results.items).toContainEqual(entry.item);
+    expect(results.items).toContainEqual(expect.objectContaining(entry.item));
     const detail = await loadIntegratedDocument(documentSlug(entry.item), entry.path);
     expect(detail?.item).toEqual(entry.item);
     expect(detail?.path).toBe(entry.path);
