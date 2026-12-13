@@ -1,5 +1,6 @@
 import type { ResourceRecord } from './resources';
 import { convertedPdfUrl } from './converted-documents';
+import { testDocumentPreviewUrl } from './test-document-proxy';
 import media from '@/data/resource-media.json';
 import { downloadBlob } from './download-file';
 import { hideViewerLoading, hideViewerLoadingWhenReady } from './viewer-loading';
@@ -69,7 +70,7 @@ async function openViewer(element: HTMLElement, item: ResourceRecord, allowPageE
   installDownloadHandler();
   if (!element.dataset['viewerReady']) {
     button.flipBook({
-      pdfUrl, lightBox: true, layout: 3, lightboxBackground: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim(),
+      pdfUrl: testDocumentPreviewUrl(pdfUrl), lightBox: true, layout: 3, lightboxBackground: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim(),
       currentPage: { vAlign: 'bottom', hAlign: 'left', title: 'Go to page' },
       btnFirst: { enabled: true, title: 'First page', hideOnMobile: true }, btnLast: { enabled: true, title: 'Last page', hideOnMobile: true },
       btnSearch: { enabled: true, title: 'Search document' }, btnSelect: { enabled: false },
