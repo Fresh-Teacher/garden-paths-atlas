@@ -2,11 +2,11 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { AlertTriangle, ExternalLink, Play, RotateCcw, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { VideoLoader } from './VideoLoader';
-import { preloadMoviePlayer } from './DetailPage';
 import { useDockItem } from '@/lib/freshflix/video-dock';
 import type { EducationVideo } from '@/lib/freshflix/educational-videos';
-const MoviePlayer = lazy(preloadMoviePlayer);
-const warm = () => { void preloadMoviePlayer().catch(() => {}); };
+const loadPlayer = () => import('./MoviePlayer');
+const MoviePlayer = lazy(loadPlayer);
+const warm = () => { void loadPlayer().catch(() => {}); };
 const overlay = 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 overflow-y-auto bg-background/85 p-3 text-center text-sm text-foreground sm:p-6';
 class PlaybackBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   override state = { failed: false };
