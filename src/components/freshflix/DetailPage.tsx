@@ -334,7 +334,7 @@ function Player({ d, selectedVj, onVjChange }: { d: MediaDetail } & VjSelection)
           <div className="flex flex-wrap items-center gap-2">
             {d.kind === "movie" && (activeStream ? (
               <Button asChild size="sm" className="movie-download-button min-h-11">
-                <a href={activeStream.href} download={`${d.title}${activeStream.vj ? ` (${activeStream.vj})` : ""}.mp4`} target="_blank" rel="noopener noreferrer">
+                <a href={activeStream.href} download={`${d.title}${activeStream.vj ? ` (${activeStream.vj})` : ""}.mp4`} rel="noreferrer">
                   <Download />Download Movie
                 </a>
               </Button>
@@ -357,7 +357,7 @@ function Player({ d, selectedVj, onVjChange }: { d: MediaDetail } & VjSelection)
         </div>
       )}
       {d.kind === "movie" && <p className="mt-2 px-4 text-xs text-muted-foreground sm:px-0">
-        {activeStream ? 'Downloads the selected version. If the provider opens the video, use its download or Save Video option.' : 'A download will be available when a full movie source is added.'}
+        {activeStream ? 'Downloads the selected version.' : 'A download will be available when a full movie source is added.'}
       </p>}
     </div>
   );
