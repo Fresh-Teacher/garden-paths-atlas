@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isDirectFileDownload, songDownloadUrl } from '@/lib/music/download';
+import { downloadLink, needsDirectDownloadLink } from '@/lib/download-file';
 import type { MusicTrack } from '@/lib/music/types';
 
 /** Starts the attachment download in a hidden frame so the page (and playback) stays put. */
@@ -15,6 +16,7 @@ function startDownload(url: string) {
 
 /** Cross-site links ignore the download attribute, so fetch the file and save it locally. */
 async function saveFile(url: string, title: string) {
+  if (needsDirectDownloadLink()) { downloadLink(url, title); return; }
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error('Download failed');

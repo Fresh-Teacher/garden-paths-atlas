@@ -31,6 +31,40 @@ describe('Full-file download', () => {
     vi.stubGlobal('URL', class extends URL { static override createObjectURL = vi.fn(() => 'blob:sharebility/file'); static override revokeObjectURL = vi.fn(); });
   };
 
+  const appUserAgent = 'Mozilla/5.0 (Linux; Android 13; SM-A145F; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36';
+
+  it('gives the Android app a web address instead of a blob link', async () => {
+    serve('%PDF-1.4 whole document');
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(appUserAgent);
+    const stop = watchClicks();
+    expect(await downloadFile('https://fresh-teacher.github.io/p6/P.6-SST.pdf')).toBe(true);
+    stop();
+    expect(clicked[0]?.getAttribute('href')).toBe('https://fresh-teacher.github.io/p6/P.6-SST.pdf');
+    expect(clicked[0]?.download).toBe('P.6-SST.pdf');
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('gives the Android app the original address when the page cannot read the file', async () => {
+    serve('unused');
+    vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(appUserAgent);
+    const stop = watchClicks();
+    expect(await downloadFile('https://example.org/files/Notes.pdf')).toBe(true);
+    stop();
+    expect(clicked[0]?.getAttribute('href')).toBe('https://example.org/files/Notes.pdf');
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('never gives the Android app a library error page', async () => {
+    serve('login required');
+    vi.mocked(fetch).mockResolvedValue({ ok: true, headers: new Headers({ 'content-type': 'text/html' }) } as Response);
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(appUserAgent);
+    const stop = watchClicks();
+    expect(await downloadFile('https://sharebility.net/download/notes/?wpdmdl=123')).toBe(false);
+    stop();
+    expect(clicked).toHaveLength(0);
+  });
+
   it('saves the whole file under its own name', async () => {
     serve('%PDF-1.4 whole document');
     const stop = watchClicks();
