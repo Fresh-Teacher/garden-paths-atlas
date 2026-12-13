@@ -70,3 +70,4 @@ use the editor.
 - The sync workflow's "Checkout latest Lovable app" step names this project's own Git-synced repository as its source; the production repository keeps its own protected copy of the workflow.
 - Flipbook side-arrow spacing is set in public/viewer-frame.css for the embedded reader and in src/styles.css for the pop-up viewer; the vendor script's inline offsets stack the first/last arrows onto the page-turn arrows.
 - Lesson videos use the shared movie player with the same startup, slow-connection and failure states (EducationPlayer mirrors DetailPage), so YouTube lessons never need a separate player path.
+- Player notices (slow connection, failure) render above the in-page video frame, and cancel/failure call closePageDock so a stopped video never floats on its own page; movies, series, lessons and live TV share this.

@@ -10,7 +10,7 @@ import { useMovieImage } from "@/hooks/freshflix/use-movie-image";
 import { selectedStreamIndex, translatorNames, vjSlug } from "@/lib/freshflix/seo";
 import { AdSenseBanner } from "./AdSenseBanner";
 import { VideoLoader } from "./VideoLoader";
-import { useDockItem } from "@/lib/freshflix/video-dock";
+import { closePageDock, useDockItem } from "@/lib/freshflix/video-dock";
 
 // Keep the player lazy; available movies begin loading after hydration.
 let playerChunk: Promise<typeof import("./MoviePlayer")> | null = null;

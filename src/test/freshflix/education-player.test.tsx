@@ -47,3 +47,15 @@ describe("lesson player matches the movie player's states", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("a stopped player does not float on its own page", () => {
+  it("closes only the dock that belongs to the given page", async () => {
+    const { attachVideo, closePageDock, peekDock } = await import("@/lib/freshflix/video-dock");
+    attachVideo({ kind: "movie", src: "https://www.youtube.com/watch?v=abcdefghijk", title: "Fractions", youtube: true, onError: vi.fn() },
+      document.createElement("div"), "/freshflix/lesson/abcdefghijk", "/freshflix/lesson/abcdefghijk");
+    closePageDock("/freshflix/lesson/other");
+    expect(peekDock()).not.toBeNull();
+    closePageDock("/freshflix/lesson/abcdefghijk");
+    expect(peekDock()).toBeNull();
+  });
+});

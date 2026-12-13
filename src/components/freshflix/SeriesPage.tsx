@@ -6,6 +6,7 @@ import { VideoLoader } from "./VideoLoader";
 import { preloadMoviePlayer } from "./DetailPage";
 import { episodeUrl, totalEpisodes } from "@/lib/freshflix/series-episodes";
 import type { MediaDetail } from "@/lib/freshflix/tmdb.functions";
+import { closePageDock } from "@/lib/freshflix/video-dock";
 
 const MoviePlayer = lazy(preloadMoviePlayer);
 const warm = () => { void preloadMoviePlayer().catch(() => {}); };
@@ -22,6 +23,7 @@ export function SeriesPage({ series }: { series: NonNullable<MediaDetail["series
   const [seasonIndex, setSeasonIndex] = useState(0);
   const [playing, setPlaying] = useState<{ season: number; episode: number } | null>(null);
   const [failed, setFailed] = useState(false);
+  const fail = () => { closePageDock(window.location.pathname); setFailed(true); };
   const [unavailable, setUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const season = show.seasons[seasonIndex] ?? show.seasons[0];
