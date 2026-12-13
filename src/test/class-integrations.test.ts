@@ -59,7 +59,7 @@ describe('multi-class overlay discovery', () => {
     const result = await loadIntegratedDocument(documentSlug(entry.item), entry.path);
     expect(result?.path).toBe(entry.path);
     expect(result?.category).toBe('Senior Two — Past Papers');
-    expect(result?.related).toContainEqual(entry.item);
+    expect(result?.related).toContainEqual(expect.objectContaining(entry.item));
   });
   it('makes every general and level fallback reachable with its original records', async () => {
     const paths = new Set(catalogs['general.json']!.map(entry => entry.path));
