@@ -12,7 +12,7 @@ import { AdSenseBanner } from "./AdSenseBanner";
 import { VideoLoader } from "./VideoLoader";
 import { useDockItem } from "@/lib/freshflix/video-dock";
 
-// Fetch the player only when someone intends to watch, never on a detail-page visit.
+// Keep the player lazy; available movies begin loading after hydration.
 let playerChunk: Promise<typeof import("./MoviePlayer")> | null = null;
 export const preloadMoviePlayer = () => (playerChunk ??= import("./MoviePlayer").catch((error: unknown) => {
   playerChunk = null;
@@ -22,7 +22,7 @@ const warmMoviePlayer = () => { void preloadMoviePlayer().catch(() => {}); };
 let MoviePlayer = lazy(preloadMoviePlayer);
 const playerFallback = <VideoLoader />;
 
-// The player is mounted only after a hydrated interaction; a second client gate is unnecessary.
+// Playback mounts after hydration or interaction, keeping browser media out of SSR.
 class PlayerBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -116,6 +116,9 @@ function Player({ d, selectedVj, onVjChange }: { d: MediaDetail } & VjSelection)
   const streams = d.kind === "movie" ? (d.streams ?? []) : [];
   const selectedIndex = selectedStreamIndex(streams, selectedVj);
   const [mode, setMode] = useState<"idle" | "trailer" | "movie">("idle");
+  useEffect(() => {
+    if (streams.length > 0) setMode("movie");
+  }, [d.id]);
   useEffect(() => {
     if (dock?.kind !== "movie" || dock.path !== window.location.pathname) return;
     if (streams.some(stream => stream.href === dock.src)) setMode("movie");

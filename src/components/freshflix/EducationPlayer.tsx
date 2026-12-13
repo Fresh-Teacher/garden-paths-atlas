@@ -25,7 +25,7 @@ export function EducationPlayer({ video }: { video: EducationVideo }) {
     {playing && !failed ? <PlaybackBoundary key={attempt} onError={() => setFailed(true)}><Suspense fallback={<VideoLoader />}>
       <MoviePlayer src={src} title={video.title} youtube onError={() => setFailed(true)} />
     </Suspense></PlaybackBoundary> : <>
-      <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} className="absolute inset-0 h-full w-full object-contain" />
+      <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt={video.title} className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 flex flex-col items-center justify-end gap-3 bg-gradient-to-t from-background/90 via-background/25 to-transparent p-4 text-center">
         {failed && <p className="text-sm text-foreground">This lesson could not play here.</p>}
         <div className="flex flex-wrap justify-center gap-3">
