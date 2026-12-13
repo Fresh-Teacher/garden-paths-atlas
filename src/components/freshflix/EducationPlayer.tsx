@@ -2,12 +2,12 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { AlertTriangle, ExternalLink, Play, RotateCcw, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { VideoLoader } from './VideoLoader';
-import { useDockItem } from '@/lib/freshflix/video-dock';
+import { closePageDock, useDockItem } from '@/lib/freshflix/video-dock';
 import type { EducationVideo } from '@/lib/freshflix/educational-videos';
 const loadPlayer = () => import('./MoviePlayer');
 const MoviePlayer = lazy(loadPlayer);
 const warm = () => { void loadPlayer().catch(() => {}); };
-const overlay = 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 overflow-y-auto bg-background/85 p-3 text-center text-sm text-foreground sm:p-6';
+const overlay = 'absolute inset-0 z-[36] flex flex-col items-center justify-center gap-2 overflow-y-auto bg-background/85 p-3 text-center text-sm text-foreground sm:p-6';
 class PlaybackBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -46,14 +46,15 @@ export function EducationPlayer({ video }: { video: EducationVideo }) {
     };
   }, [attempt, active]);
   const play = () => { setFailed(false); setSlowLoading(false); setAttempt(n => n + 1); setPlaying(true); };
-  const cancel = () => { setPlaying(false); setFailed(false); setSlowLoading(false); };
+  const fail = () => { closePageDock(window.location.pathname); setFailed(true); };
+  const cancel = () => { closePageDock(window.location.pathname); setPlaying(false); setFailed(false); setSlowLoading(false); };
   const youtubeLink = (label: string) => <Button asChild variant="link" className="min-h-11 whitespace-normal">
     <a href={src} target="_blank" rel="noopener noreferrer"><ExternalLink />{label}</a>
   </Button>;
   return <div className="relative aspect-video w-full overflow-hidden bg-muted sm:rounded-lg">
     <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt={video.title} className="absolute inset-0 h-full w-full object-cover" />
-    {active ? <PlaybackBoundary key={attempt} onError={() => setFailed(true)}><Suspense fallback={<VideoLoader />}>
-      <MoviePlayer src={src} title={video.title} youtube onError={() => setFailed(true)} onSlowLoadingChange={updateSlowLoading} />
+    {active ? <PlaybackBoundary key={attempt} onError={fail}><Suspense fallback={<VideoLoader />}>
+      <MoviePlayer src={src} title={video.title} youtube onError={fail} onSlowLoadingChange={updateSlowLoading} />
     </Suspense></PlaybackBoundary> : !failed && <div className="absolute inset-0 flex flex-col items-center justify-end gap-3 bg-gradient-to-t from-background/90 via-background/25 to-transparent p-4 text-center">
       <Button className="min-h-11" onFocus={warm} onPointerDown={warm} onClick={play}><Play className="fill-current" />Play Video</Button>
     </div>}

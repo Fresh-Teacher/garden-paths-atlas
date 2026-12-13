@@ -53,9 +53,9 @@ export function SeriesPage({ series }: { series: NonNullable<MediaDetail["series
           {show.thumbnail && <><img src={show.thumbnail} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" /></>}
           {show.thumbnail && <img src={show.thumbnail} alt={show.title} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-contain" />}
           {src && !failed ? (
-            <Boundary key={attempt} onError={() => setFailed(true)}>
+            <Boundary key={attempt} onError={fail}>
               <Suspense fallback={<VideoLoader />}>
-                <MoviePlayer key={src} src={src} title={`${show.title} — ${label}`} onError={() => setFailed(true)} />
+                <MoviePlayer key={src} src={src} title={`${show.title} — ${label}`} onError={fail} />
               </Suspense>
             </Boundary>
           ) : (
