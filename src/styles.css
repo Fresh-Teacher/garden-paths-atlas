@@ -1107,11 +1107,17 @@ html[data-app="freshflix"] input[type="search"]::-webkit-search-cancel-button { 
 
 /* ===== App-wide bottom navigation (Library / Entertainment) ===== */
 :root { --app-bottom-nav-height: calc(70px + env(safe-area-inset-bottom)); --app-live-indicator: oklch(0.63 0.25 27); }
+/*
+ * Floating buttons share two columns so none can cover another.
+ * Right: WhatsApp at the bottom, the back-to-top button one slot above it.
+ * Left: minimised audio player at the bottom, the install button in the first free slot above it.
+ */
+:root { --float-chat-bottom: calc(8px + var(--app-bottom-nav-height)); --float-above-chat-bottom: calc(64px + var(--app-bottom-nav-height)); --float-left-bottom: calc(24px + var(--app-bottom-nav-height)); --float-left-second-bottom: calc(80px + var(--app-bottom-nav-height)); }
 body { padding-bottom: var(--app-bottom-nav-height); }
 .library-sidenav { bottom: var(--app-bottom-nav-height); }
-.whatsapp-chat a.africaVotesChat { bottom: calc(8px + var(--app-bottom-nav-height)) !important; }
+.whatsapp-chat a.africaVotesChat { bottom: var(--float-chat-bottom) !important; }
 .whatsapp-chat #africavotes-chat { bottom: calc(90px + var(--app-bottom-nav-height)) !important; }
-html[data-app="freshflix"] .scroll-top-button { bottom: calc(64px + var(--app-bottom-nav-height)); }
+.scroll-top-button { right: 8px; bottom: var(--float-above-chat-bottom); }
 .app-bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 2100; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: var(--app-bottom-nav-height); padding-bottom: env(safe-area-inset-bottom); background: color-mix(in oklab, var(--background) 88%, transparent); backdrop-filter: blur(16px); border-top: 1px solid var(--border); color: var(--muted-foreground); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .app-bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.15; letter-spacing: .01em; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .app-bottom-nav a:hover { color: var(--foreground); text-decoration: none; }
