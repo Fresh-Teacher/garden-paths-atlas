@@ -7,7 +7,7 @@ export function downloadFileName(fileUrl: string) {
   try {
     const parsed = new URL(fileUrl, window.location.origin);
     const source = parsed.searchParams.get('url');
-    if (parsed.pathname === '/api/public/test-document' && source) return downloadFileName(source);
+    if ((parsed.pathname === '/api/public/test-document' || parsed.pathname.startsWith('/api/public/test-document/')) && source) return downloadFileName(source);
     const key = parsed.searchParams.get('key');
     if (key) return key.split('/').pop() || 'document';
     if (parsed.hostname === 'api.tutorview.net' && parsed.pathname === '/api/v1/main/r2_file') {
