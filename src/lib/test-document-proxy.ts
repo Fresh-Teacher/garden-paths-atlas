@@ -31,6 +31,19 @@ export function testDocumentPreviewUrl(url: string) {
   return isPreviewProxyTarget(url) ? `${PREVIEW_PROXY_PATH}?url=${encodeURIComponent(url)}` : url;
 }
 
+/**
+ * Download address with the file name as the last path segment (…/test-document/Notes.pdf?url=…).
+ * App wrappers name the saved file from the path, so a name hidden in the query is saved as ".bin".
+ */
+export function testDocumentDownloadUrl(url: string, filename: string) {
+  if (!isPreviewProxyTarget(url)) return url;
+  let name = filename.replace(/[\\/?#%\x00-\x1f]+/g, '-').replace(/^[.\s-]+/, '').trim();
+  const extension = documentExtension(url);
+  if (extension && !/\.[a-z0-9]{1,5}$/i.test(name)) name = `${name || 'document'}.${extension}`;
+  if (!name) return testDocumentPreviewUrl(url);
+  return `${PREVIEW_PROXY_PATH}/${encodeURIComponent(name)}?url=${encodeURIComponent(url)}`;
+}
+
 export function dispositionFilename(disposition: string | null) {
   const encoded = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   if (encoded) { try { return decodeURIComponent(encoded.trim()).split(/[\\/]/).pop(); } catch { /* Use plain filename. */ } }
