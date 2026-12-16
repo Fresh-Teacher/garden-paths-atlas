@@ -2,6 +2,7 @@ import { dispositionFilename, testDocumentDownloadUrl, testDocumentPreviewUrl } 
 import { googleDocument } from './google-documents';
 import { documentMimeType } from './document-formats';
 import { downloadLink, needsDirectDownloadLink } from './download-file';
+import { resolveDocumentUrl } from './cloudflare-documents';
 
 export function downloadFileName(fileUrl: string) {
   try {
@@ -18,8 +19,9 @@ export function downloadFileName(fileUrl: string) {
 }
 
 // Saves the whole file, not single pages. Google handles its own download/permission prompts.
-export async function downloadFile(fileUrl: string) {
-  const google = googleDocument(fileUrl);
+export async function downloadFile(fileUrl: string, preferCloudflare = true) {
+  const deliveryUrl = preferCloudflare ? await resolveDocumentUrl(fileUrl) : fileUrl;
+  const google = googleDocument(deliveryUrl);
   if (google) {
     const anchor = document.createElement('a');
     anchor.href = google.downloadUrl;
@@ -31,25 +33,28 @@ export async function downloadFile(fileUrl: string) {
     return true;
   }
   const direct = needsDirectDownloadLink();
-  const address = testDocumentPreviewUrl(fileUrl);
+  const address = testDocumentPreviewUrl(deliveryUrl);
   let response: Response;
   try {
     response = await fetch(address);
   } catch {
+    if (deliveryUrl !== fileUrl) return downloadFile(fileUrl, false);
     // The app can still fetch a file this page is not allowed to read, so give it the original address.
     if (!direct || !/^https?:/i.test(fileUrl)) return false;
     downloadLink(fileUrl, downloadFileName(fileUrl).split('?')[0] || 'document');
     return true;
   }
   try {
-    if (!response.ok) throw new Error('File unavailable');
-    if (/text\/html|application\/json/i.test(response.headers?.get('content-type') ?? '')) throw new Error('Source returned a web page');
+    if (!response.ok || /text\/html|application\/json/i.test(response.headers?.get('content-type') ?? '')) {
+      if (deliveryUrl !== fileUrl) return downloadFile(fileUrl, false);
+      throw new Error('File unavailable');
+    }
     const filename = dispositionFilename(response.headers?.get('content-disposition') ?? null) || downloadFileName(fileUrl).split('?')[0] || 'document';
     if (direct) {
       // Only the headers were needed to check the file; the app downloads it from the address itself.
       void response.body?.cancel().catch(() => undefined);
       // The app names the saved file from the address path, so the name goes there.
-      downloadLink(testDocumentDownloadUrl(fileUrl, filename), filename);
+      downloadLink(testDocumentDownloadUrl(deliveryUrl, filename), filename);
       return true;
     }
     const original = await response.blob();
@@ -65,6 +70,7 @@ export async function downloadFile(fileUrl: string) {
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
   } catch {
+    if (deliveryUrl !== fileUrl) return downloadFile(fileUrl, false);
     return false;
   }
 }

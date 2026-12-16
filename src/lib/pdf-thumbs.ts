@@ -1,4 +1,5 @@
 import { testDocumentPreviewUrl } from './test-document-proxy';
+import { resolveDocumentUrl } from './cloudflare-documents';
 // Renders first-page thumbnails for remote PDFs using the pdf.js copy that
 // already ships with the flipbook viewer (public/resource-source/js/pdf.min.js).
 import { readThumbnail, saveThumbnail } from '@/lib/thumbnail-cache';
@@ -76,7 +77,8 @@ async function render(url: string): Promise<string | null> {
   let doc: PdfDocument | undefined;
   try {
     const lib = await ensurePdfJs();
-    doc = await lib.getDocument({ url: testDocumentPreviewUrl(url), disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536 }).promise;
+    const deliveryUrl = await resolveDocumentUrl(url);
+    doc = await lib.getDocument({ url: testDocumentPreviewUrl(deliveryUrl), disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536 }).promise;
     if (doc.numPages) pageCounts.set(url, doc.numPages);
     const page = await doc.getPage(1);
     const base = page.getViewport({ scale: 1 });
