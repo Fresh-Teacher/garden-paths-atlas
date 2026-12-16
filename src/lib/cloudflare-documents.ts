@@ -1,0 +1,46 @@
+import { sha1 } from '@noble/hashes/legacy.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
+
+const PUBLIC_BASE = 'https://pub-4ab2914c29a241a28534647438d7d180.r2.dev';
+const EXTENSIONS = new Set(['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.rtf', '.zip', '.rar']);
+const SOURCE_HOSTS = new Set([
+  'api.tutorview.net', 'docs.google.com', 'drive.google.com', 'drive.usercontent.google.com',
+  'exoticnotes.com', 'raw.githubusercontent.com', 'sharebility.b-cdn.net', 'sharebility.net',
+  'teacher.ac', 'www.asbatdigitallibrary.org', 'www.mukalele.net',
+]);
+
+function migratedSource(source: string) {
+  try {
+    const url = new URL(source);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || !SOURCE_HOSTS.has(url.hostname)) return null;
+    if (url.hostname === 'raw.githubusercontent.com' && !url.pathname.startsWith('/Fresh-Teacher/')) return null;
+    return url;
+  } catch { return null; }
+}
+
+/** The exact deterministic object key used by scripts/r2-migration/migrate-images.mjs. */
+export function cloudflareDocumentUrl(source: string) {
+  const url = migratedSource(source);
+  if (!url) return null;
+  let extension = url.pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
+  if (!EXTENSIONS.has(extension)) {
+    extension = [...url.searchParams.values()]
+      .map(value => value.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '')
+      .find(value => EXTENSIONS.has(value)) ?? '';
+  }
+  const hash = bytesToHex(sha1(utf8ToBytes(source))).slice(0, 20);
+  return `${PUBLIC_BASE}/docs/${hash}${extension}`;
+}
+
+/** Use stored storage when it exists, otherwise retain the catalogue source without a user-facing error. */
+export async function resolveDocumentUrl(source: string, fetcher: typeof fetch = fetch) {
+  const stored = cloudflareDocumentUrl(source);
+  if (!stored) return source;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetcher(stored, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
+    return response.ok ? stored : source;
+  } catch { return source; }
+  finally { clearTimeout(timeout); }
+}
