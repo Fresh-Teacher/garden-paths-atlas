@@ -81,12 +81,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
  const original = currentTrack?.audioUrl;
  const stored = original && !liveRef.current && storedFailure !== original ? cloudflareSongUrl(original) : null;
  const audioSrc = stored ?? original;
- const storedRef = useRef<{ original: string } | null>(null);
- storedRef.current = stored && original ? { original } : null;
+ const storedRef = useRef<{ original: string; stored: string } | null>(null);
+ storedRef.current = stored && original ? { original, stored } : null;
+ const handedOver = useRef('');
  const useOriginal = useCallback(() => {
   const current = storedRef.current;
-  if (!current) return false;
+  // The failure is reported twice (the element and the play request); both belong to the same handover.
+  if (!current) return handedOver.current !== '' && ref.current?.getAttribute('src') === handedOver.current;
   storedRef.current = null;
+  handedOver.current = current.stored;
   setStoredFailure(current.original);
   return true;
  }, []);
