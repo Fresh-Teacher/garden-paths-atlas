@@ -12,17 +12,19 @@ import media from '@/data/resource-media.json';
 import { DocumentDownload } from './document-actions';
 import { dispositionFilename } from '@/lib/test-document-proxy';
 import { documentExtension } from '@/lib/document-formats';
-import { resolveDocumentUrl } from '@/lib/cloudflare-documents';
+import { cloudflareDocumentUrl, resolveDocumentUrl } from '@/lib/cloudflare-documents';
 
 export function DocumentViewer({ item }: { item: ResourceRecord }) {
-  const [delivery, setDelivery] = useState({ source: item.pdfUrl, url: item.pdfUrl });
-  const deliveryUrl = delivery.source === item.pdfUrl ? delivery.url : item.pdfUrl;
+  const [delivery, setDelivery] = useState<{ source: string; url: string } | null>(null);
+  const deliveryUrl = delivery?.source === item.pdfUrl ? delivery.url : item.pdfUrl;
+  // The reader waits for the storage check so a document never starts loading twice.
+  const settled = delivery?.source === item.pdfUrl || !cloudflareDocumentUrl(item.pdfUrl);
   const initialViewer = documentViewer(item.pdfUrl, deliveryUrl);
   const [resolved, setResolved] = useState<{ url: string; viewer: ReturnType<typeof documentViewer> } | null>(null);
   const viewer = resolved?.url === deliveryUrl ? resolved.viewer : initialViewer;
   useEffect(() => {
     let active = true;
-    void resolveDocumentUrl(item.pdfUrl).then(url => { if (active) setDelivery({ source: item.pdfUrl, url }); });
+    void resolveDocumentUrl(item.pdfUrl, undefined, 4000).then(url => { if (active) setDelivery({ source: item.pdfUrl, url }); });
     return () => { active = false; };
   }, [item.pdfUrl]);
   const librarySource = initialViewer.kind === 'library' ? initialViewer.src : '';
@@ -118,6 +120,7 @@ export function DocumentViewer({ item }: { item: ResourceRecord }) {
       else setExpanded(value => !value);
     } catch { setExpanded(value => !value); }
   };
+  if (!settled) return <div className="document-reader"><div className="document-reader-frame"><div className="document-reader-loading"><LogoLoader label="Loading document…" /></div></div></div>;
   if (viewer.kind === 'library') return <p role="status">Checking the library file… <a href={item.pdfUrl} target="_blank" rel="noopener noreferrer">Open original file</a></p>;
   if (viewer.kind === 'video') return <section aria-label="Video lesson"><iframe className="document-viewer" title={title} src={viewer.src} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', height: 'auto' }} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen /><p>If playback is unavailable here, <a href={viewer.watchUrl} target="_blank" rel="noopener noreferrer">watch on YouTube</a>.</p></section>;
   if (viewer.kind === 'pdf' || viewer.kind === 'office' || viewer.kind === 'google') {

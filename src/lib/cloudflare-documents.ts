@@ -33,14 +33,28 @@ export function cloudflareDocumentUrl(source: string) {
 }
 
 /** Use stored storage when it exists, otherwise retain the catalogue source without a user-facing error. */
-export async function resolveDocumentUrl(source: string, fetcher: typeof fetch = fetch) {
+export async function resolveDocumentUrl(source: string, fetcher?: typeof fetch, timeoutMs = 8000) {
   const stored = cloudflareDocumentUrl(source);
   if (!stored) return source;
+  // One check per document serves its cover, size, reader and download, which keeps storage requests low.
+  const remembered = fetcher ? undefined : checked.get(source);
+  if (remembered) return remembered;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetcher(stored, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
-    return response.ok ? stored : source;
-  } catch { return source; }
-  finally { clearTimeout(timeout); }
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const result = (async () => {
+    try {
+      const response = await (fetcher ?? fetch)(stored, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
+      return response.ok ? stored : source;
+    } catch { return source; }
+    finally { clearTimeout(timeout); }
+  })();
+  if (!fetcher && typeof window !== 'undefined') {
+    if (checked.size >= 500) checked.clear();
+    checked.set(source, result);
+  }
+  return result;
 }
+
+const checked = new Map<string, Promise<string>>();
+/** Forget earlier storage checks (tests, or after connectivity returns). */
+export function forgetDocumentChecks() { checked.clear(); }
