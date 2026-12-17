@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { downloadFile } from '@/lib/file-download';
-import { cloudflareDocumentUrl } from '@/lib/cloudflare-documents';
+import { cloudflareDocumentUrl, forgetDocumentChecks } from '@/lib/cloudflare-documents';
 
 const clicked: HTMLAnchorElement[] = [];
 const watchClicks = () => {
@@ -36,6 +36,7 @@ describe('Full-file download', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    forgetDocumentChecks();
     vi.restoreAllMocks();
     clicked.length = 0;
   });
@@ -72,6 +73,18 @@ describe('Full-file download', () => {
     expect(address.searchParams.get('url')).toBe(source);
     expect(clicked[0]?.download).toBe(`My Notes.${extension}`);
     expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('gives the Android app a named address even when the document has a stored copy', async () => {
+    serve('whole document', true);
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(appUserAgent);
+    const stop = watchClicks();
+    const source = 'https://www.asbatdigitallibrary.org/api/cloudflare/view?key=folder%2FMy%20Notes.pdf';
+    expect(await downloadFile(source)).toBe(true);
+    stop();
+    const address = new URL(clicked[0]?.href ?? '');
+    expect(address.pathname).toBe('/api/public/test-document/My%20Notes.pdf');
+    expect(address.searchParams.get('url')).toBe(source);
   });
 
   it('gives the Android app the original address when the page cannot read the file', async () => {

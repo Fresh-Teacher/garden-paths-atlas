@@ -1,6 +1,6 @@
 import { dispositionFilename, testDocumentDownloadUrl, testDocumentPreviewUrl } from './test-document-proxy';
 import { googleDocument } from './google-documents';
-import { documentMimeType } from './document-formats';
+import { documentExtension, documentMimeType } from './document-formats';
 import { downloadLink, needsDirectDownloadLink } from './download-file';
 import { resolveDocumentUrl } from './cloudflare-documents';
 
@@ -53,8 +53,11 @@ export async function downloadFile(fileUrl: string, preferCloudflare = true) {
     if (direct) {
       // Only the headers were needed to check the file; the app downloads it from the address itself.
       void response.body?.cancel().catch(() => undefined);
-      // The app names the saved file from the address path, so the name goes there.
-      downloadLink(testDocumentDownloadUrl(deliveryUrl, filename), filename);
+      // The app names the saved file from the address path, so the name goes there. A stored copy's
+      // address ends in a code, so the app is given the named address of the original instead.
+      const named = testDocumentDownloadUrl(fileUrl, filename);
+      const namedPath = named !== fileUrl || documentExtension(fileUrl) !== '';
+      downloadLink(namedPath ? named : deliveryUrl, filename);
       return true;
     }
     const original = await response.blob();
